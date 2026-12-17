@@ -6,7 +6,7 @@ Bu proje, endüstriyel üretim hatlarında ürün transferi, ürün sayımı ve 
 
 Siemens S7-1200 PLC kullanılarak kontrol algoritması oluşturulmuş, Siemens WinCC ile operatör kontrol arayüzü tasarlanmış ve Factory I/O ortamında üç boyutlu üretim hattı simülasyonu gerçekleştirilmiştir.
 
-Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ürünlerin ayrı ayrı sayılması, belirlenen hedef ürün sayısına ulaşıldığında ise konveyörün otomatik olarak durdurulması sağlanmıştır.
+Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ürünlerin ayrı ayrı sayılması, belirlenen hedef ürün sayısına ulaşıldığında konveyörün otomatik olarak durdurulması sağlanmıştır.
 
 ---
 
@@ -16,24 +16,23 @@ Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ür�
 - PLC, HMI ve Factory I/O entegrasyonunun gerçekleştirilmesi.
 - Endüktif ve kapasitif sensörlerin uygulamalı olarak kullanılması.
 - Metal ürünlerin ve toplam ürünlerin ayrı ayrı sayılması.
-- Operatör tarafından belirlenen hedef ürün sayısına göre konveyörün kontrol edilmesi.
+- Hedef ürün sayısına bağlı otomatik konveyör kontrolü.
 - Üretim verilerinin gerçek zamanlı olarak izlenmesi.
-- Otomatik ve manuel sistem kontrolünün gerçekleştirilmesi.
 
 ---
 
-## 3. Kullanılan Yazılım ve Teknolojiler
+## 3. Kullanılan Teknolojiler
 
 | Teknoloji | Kullanım Amacı |
 |---|---|
 | Siemens S7-1200 CPU 1214C DC/DC/DC | PLC kontrol sistemi |
 | TIA Portal | PLC programlama |
-| Ladder Diagram (LAD) | Kontrol algoritmasının geliştirilmesi |
+| Ladder Diagram (LAD) | Kontrol algoritması geliştirme |
 | Siemens WinCC | HMI arayüz tasarımı |
 | S7-PLCSIM | PLC simülasyonu |
-| Factory I/O v2.5.10 | Üç boyutlu üretim hattı simülasyonu |
-| Endüktif Sensör | Metal ürünlerin algılanması |
-| Kapasitif Sensör | Toplam ürünlerin algılanması |
+| Factory I/O v2.5.10 | Üretim hattı simülasyonu |
+| Endüktif Sensör | Metal ürün algılama |
+| Kapasitif Sensör | Toplam ürün algılama |
 | Konveyör | Ürün transferi |
 | Emitter | Ürün oluşturma |
 | Remover | Ürünlerin sistemden çıkarılması |
@@ -43,14 +42,14 @@ Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ür�
 ## 4. Sistemin Çalışma Senaryosu
 
 1. Operatör, HMI ekranı üzerinden transfer edilmesi istenen ürün sayısını belirler.
-2. START butonuna basılmasıyla konveyör çalışmaya başlar.
+2. START butonuna basıldığında konveyör çalışmaya başlar.
 3. Emitter aracılığıyla ürünler konveyör üzerine bırakılır.
-4. Endüktif sensör, metal ürünleri algılayarak metal ürün sayacını artırır.
-5. Kapasitif sensör, metal ve metal olmayan ürünleri algılayarak toplam ürün sayacını artırır.
-6. Algılanan ürün sayıları HMI ekranında gerçek zamanlı olarak görüntülenir.
-7. Toplam ürün sayısı, belirlenen hedef ürün sayısına ulaştığında konveyör otomatik olarak durdurulur.
+4. Endüktif sensör metal ürünleri algılayarak metal ürün sayacını artırır.
+5. Kapasitif sensör metal ve metal olmayan ürünleri algılayarak toplam ürün sayacını artırır.
+6. Ürün sayıları HMI ekranında gerçek zamanlı olarak görüntülenir.
+7. Toplam ürün sayısı hedef değere ulaştığında konveyör otomatik olarak durdurulur.
 8. STOP butonu ile sistem manuel olarak durdurulabilir.
-9. RESET butonu ile metal ürün ve toplam ürün sayaçları sıfırlanabilir.
+9. RESET butonu ile ürün sayaçları sıfırlanabilir.
 
 ---
 
@@ -66,8 +65,8 @@ Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ür�
 
 | Adres | Veri Tipi | Açıklama |
 |---|---|---|
-| %M5.0 | Bool | Endüktif sensör kenar belleği |
-| %M5.1 | Bool | Kapasitif sensör kenar belleği |
+| %M5.0 | Bool | Endüktif sensör pozitif kenar belleği |
+| %M5.1 | Bool | Kapasitif sensör pozitif kenar belleği |
 | %M10.0 | Bool | HMI START butonu |
 | %M10.1 | Bool | HMI STOP butonu |
 | %M10.2 | Bool | Sistem çalışma belleği |
@@ -81,31 +80,29 @@ Endüktif ve kapasitif sensörler kullanılarak metal ürünlerin ve toplam ür�
 
 ## 6. PLC Programının Yapısı
 
-PLC kontrol algoritması Ladder Diagram (LAD) programlama dili kullanılarak altı network üzerinden oluşturulmuştur.
+PLC kontrol algoritması Ladder Diagram (LAD) kullanılarak altı network üzerinden oluşturulmuştur.
 
 | Network | İşlev |
 |---|---|
-| Network 1 | Factory I/O ve PLC simülasyonu için haberleşme bloğu |
-| Network 2 | Sistem START/STOP kontrolü ve mühürleme devresi |
+| Network 1 | Factory I/O haberleşme bloğu |
+| Network 2 | START/STOP kontrolü ve mühürleme devresi |
 | Network 3 | Konveyörün çalıştırılması |
-| Network 4 | Metal ve toplam ürünlerin sayılması |
-| Network 5 | Hedef ürün sayısına ulaşıldığında otomatik durdurma |
+| Network 4 | Metal ve toplam ürün sayımı |
+| Network 5 | Hedef ürün sayısına bağlı otomatik durdurma |
 | Network 6 | Ürün sayaçlarının sıfırlanması |
 
-### Kullanılan PLC Komutları ve Programlama Yöntemleri
+### Kullanılan PLC Komutları
 
 - Normalde açık kontak (NO)
 - Normalde kapalı kontak (NC)
 - Mühürleme devresi (Self-Holding)
 - Pozitif kenar algılama (Positive Edge Detection)
-- INC (Increment) komutu
-- MOVE komutu
+- INC (Increment)
+- MOVE
 - Büyük veya eşit (>=) karşılaştırma komutu
 - Bool ve Int veri tipleri
-- Dijital giriş ve çıkış adresleme
-- PLC bellek alanlarının kullanılması
 
-Pozitif kenar algılama yöntemi sayesinde sensörün önünde bulunan bir ürünün PLC tarama çevrimleri boyunca sürekli olarak sayılması önlenmiştir.
+Pozitif kenar algılama yöntemi kullanılarak sensörün önünde bulunan bir ürünün PLC tarama çevrimleri boyunca birden fazla kez sayılması önlenmiştir.
 
 ---
 
@@ -115,18 +112,16 @@ Siemens WinCC kullanılarak operatörün üretim hattını kontrol edebileceği,
 
 ### HMI Fonksiyonları
 
-| Fonksiyon | Açıklama |
-|---|---|
-| START | Konveyör sistemini çalıştırır. |
-| STOP | Konveyör sistemini durdurur. |
-| RESET | Ürün sayaçlarını sıfırlar. |
-| Hedef Ürün Sayısı | Operatör tarafından belirlenen transfer miktarıdır. |
-| Metal Ürün Sayısı | Algılanan metal ürünlerin sayısını gösterir. |
-| Toplam Ürün Sayısı | Algılanan tüm ürünlerin sayısını gösterir. |
-| Durum Göstergesi | Konveyörün çalışma durumunu gösterir. |
-| Dinamik Durum Metni | Konveyörün çalıştığını veya durduğunu bildirir. |
+- START butonu ile sistemi çalıştırma.
+- STOP butonu ile sistemi durdurma.
+- RESET butonu ile sayaçları sıfırlama.
+- Hedef ürün sayısını belirleme.
+- Metal ürün sayısını görüntüleme.
+- Toplam ürün sayısını görüntüleme.
+- Konveyör çalışma durumunu takip etme.
+- Dinamik renk ve durum metinleri ile operatörü bilgilendirme.
 
-Konveyör çalışırken yeşil, durduğunda ise kırmızı durum göstergesi kullanılmaktadır. Sistem durumu dinamik metinler aracılığıyla operatöre bildirilmektedir.
+Konveyör çalışırken yeşil, durduğunda ise kırmızı durum göstergesi kullanılmaktadır.
 
 ---
 
@@ -134,128 +129,113 @@ Konveyör çalışırken yeşil, durduğunda ise kırmızı durum göstergesi ku
 
 ### 8.1. PLC Programı – Sistem Kontrolü ve Ürün Sayma
 
-Sistem mühürleme devresi, konveyör kontrolü, sensör sinyallerinin işlenmesi ve pozitif kenar algılama yöntemiyle ürün sayma işlemleri.
+Sistem mühürleme devresi, konveyör kontrolü ve sensör sinyallerine bağlı ürün sayma algoritması.
 
-![PLC Sistem Kontrolü](./01-PLC-Kontrol.webp)
+<img src="./01%20%E2%80%93%20PLC%20Programı%20%E2%80%93%20Sistem%20Kontrolü%20ve%20Ürün%20Sayma.png" width="100%">
 
 ---
 
 ### 8.2. PLC Programı – Otomatik Durdurma ve Sayaç Sıfırlama
 
-Hedef ürün sayısına ulaşıldığında sistemin otomatik olarak durdurulması ve MOVE komutu kullanılarak sayaçların sıfırlanması.
+Hedef ürün sayısına bağlı otomatik durdurma ve MOVE komutu ile sayaçların sıfırlanması.
 
-![PLC Otomatik Durdurma ve Reset](./02-PLC-Durdurma-Reset.webp)
-
----
-
-### 8.3. HMI ve Factory I/O – Kapasitif Sensör ile Ürün Sayma
-
-Kapasitif sensör ile ürünlerin algılanması, toplam ürün sayacının artırılması ve sayaç bilgilerinin HMI ekranında görüntülenmesi.
-
-![Kapasitif Sensör Uygulaması](./03-Kapasitif-Sensör.webp)
+<img src="./02%20%E2%80%93%20PLC%20Programı%20%E2%80%93%20Otomatik%20Durdurma%20ve%20Sayaç%20Sıfırlama.png" width="100%">
 
 ---
 
-### 8.4. HMI ve Factory I/O – Endüktif Sensör ile Metal Ürün Sayma
+### 8.3. Sistem Simülasyonu – Kapasitif Sensör ile Ürün Sayma
 
-Endüktif sensör ile metal ürünlerin algılanması, metal ürün sayacının artırılması ve PLC, HMI ve Factory I/O sistemlerinin eş zamanlı çalışması.
+Kapasitif sensör ile toplam ürün sayısının artırılması ve HMI ekranında görüntülenmesi.
 
-![Endüktif Sensör Uygulaması](./04-Endüktif-Sensör.webp)
+<img src="./03%20%E2%80%93%20Sistem%20Simülasyonu%20%E2%80%93%20Kapasitif%20Sensör%20ile%20Ürün%20Sayma.png" width="100%">
 
 ---
 
-### 8.5. HMI ve Factory I/O – Hedef Ürün Sayısına Ulaşılması ve Otomatik Durdurma
+### 8.4. Sistem Simülasyonu – Endüktif Sensör ile Metal Ürün Sayma
 
-Operatör tarafından belirlenen 20 ürünlük hedef değere ulaşıldığında konveyör otomatik olarak durdurulmuştur. HMI ekranında toplam 20 ürün ve 10 metal ürün bilgisi görüntülenmiştir.
+Endüktif sensör ile metal ürünlerin algılanması ve metal ürün sayacının artırılması.
 
-![Otomatik Durdurma Uygulaması](./05-Otomatik-Durdurma.webp)
+<img src="./04%20%E2%80%93%20Sistem%20Simülasyonu%20%E2%80%93%20Endüktif%20Sensör%20ile%20Metal%20Ürün%20Sayma.png" width="100%">
+
+---
+
+### 8.5. Sistem Simülasyonu – Hedef Ürün Sayısına Ulaşılması ve Otomatik Durdurma
+
+Belirlenen 20 ürünlük hedefe ulaşıldığında konveyörün otomatik olarak durdurulması ve HMI ekranında sistem durumunun görüntülenmesi.
+
+<img src="./05%20%E2%80%93%20Sistem%20Simülasyonu%20%E2%80%93%20Hedef%20Ürün%20Sayısına%20Ulaşılması%20ve%20Otomatik%20Durdurma.png" width="100%">
 
 ---
 
 ## 9. Proje Kapsamında Edinilen Teknik Kazanımlar
 
-### 9.1. PLC Programlama ve Kontrol Algoritmaları
+### 9.1. PLC Programlama
 
 - Siemens S7-1200 PLC ve TIA Portal ortamında uygulamalı programlama deneyimi.
 - Ladder Diagram kullanarak endüstriyel kontrol algoritmaları geliştirme.
 - START/STOP ve mühürleme devreleri oluşturma.
-- Pozitif kenar algılama yöntemiyle dijital sensör sinyallerini işleme.
-- Sensör sinyallerine bağlı ürün sayma algoritmaları geliştirme.
-- INC, MOVE ve karşılaştırma komutlarını uygulamalı olarak kullanma.
-- Bool ve Int veri tipleriyle çalışma.
+- Pozitif kenar algılama yöntemiyle sensör sinyallerini işleme.
+- INC ve MOVE komutlarını uygulamalı olarak kullanma.
+- Karşılaştırma komutlarıyla koşula bağlı kontrol algoritmaları geliştirme.
 - PLC giriş, çıkış ve bellek adreslerini yapılandırma.
-- Operatör tarafından değiştirilebilen hedef değerlere bağlı kontrol algoritmaları geliştirme.
-- Koşula bağlı otomatik durdurma ve sayaç sıfırlama işlemlerini gerçekleştirme.
+- Ürün sayma ve sayaç sıfırlama algoritmaları geliştirme.
+- Operatör tarafından değiştirilebilir hedef değerlere bağlı otomatik kontrol sağlama.
 
-### 9.2. HMI Tasarımı ve Operatör Arayüzü Geliştirme
+### 9.2. HMI Tasarımı ve Operatör Kontrolü
 
-- Siemens WinCC ortamında endüstriyel HMI ekranları tasarlama.
-- PLC ve HMI arasındaki haberleşmeyi yapılandırma.
+- Siemens WinCC ortamında endüstriyel HMI arayüzleri geliştirme.
+- PLC ve HMI haberleşmesini yapılandırma.
 - HMI tag oluşturma ve PLC adresleriyle ilişkilendirme.
 - HMI üzerinden PLC bellek alanlarına veri yazma ve veri okuma.
-- START, STOP ve RESET butonlarının olay ve fonksiyonlarını yapılandırma.
-- Sayısal giriş ve çıkış alanlarını oluşturma.
-- Operatör tarafından değiştirilebilir hedef değerler oluşturma.
-- Dinamik renk değişimleri ve durum göstergeleri tasarlama.
+- Operatör kontrol butonlarının olay ve fonksiyonlarını yapılandırma.
+- Sayısal giriş ve çıkış alanlarını kullanma.
+- Dinamik renk değişimleri ve durum göstergeleri oluşturma.
 - PLC verilerine bağlı dinamik durum metinleri oluşturma.
-- Üretim verilerini gerçek zamanlı olarak görüntüleme.
-- Endüstriyel süreçlere uygun, işlevsel ve kullanıcı dostu operatör arayüzleri geliştirme.
+- Üretim verilerinin gerçek zamanlı olarak izlenmesini sağlama.
+- İşlevsel ve operatör dostu endüstriyel kontrol ekranları tasarlama.
 
-### 9.3. Endüstriyel Sensörler ve Saha Elemanları
+### 9.3. Endüstriyel Sensör Uygulamaları
 
 - Endüktif ve kapasitif sensörlerin çalışma özelliklerini uygulamalı olarak inceleme.
-- Metal ve metal olmayan ürünlerin algılanmasında kullanılan sensörleri değerlendirme.
-- Sensörlerin algılama mesafelerinin sistem performansına etkisini inceleme.
-- Sensör konumlandırma ve ürün algılama koşullarını iyileştirme.
-- Dijital sensör sinyallerini PLC girişleri üzerinden işleme.
-- Sensör verilerine bağlı otomatik kontrol algoritmaları oluşturma.
-- Konveyör tabanlı ürün transfer sistemlerinin çalışma prensiplerini uygulamalı olarak inceleme.
+- Metal ve metal olmayan ürünlerin algılanması.
+- Sensör algılama mesafelerinin değerlendirilmesi.
+- Sensör konumlandırmasının ürün algılama üzerindeki etkisinin incelenmesi.
+- Sensör sinyallerinin PLC dijital girişleri üzerinden işlenmesi.
+- Sensör tabanlı ürün sayma algoritmaları geliştirme.
 
 ### 9.4. Factory I/O ve Endüstriyel Simülasyon
 
-- Factory I/O ortamında üç boyutlu üretim hattı oluşturma.
-- Sensör ve aktüatörlerin sanal üretim hattına yerleştirilmesi ve yapılandırılması.
-- Emitter ve Remover elemanlarıyla ürün akışı oluşturma.
-- Factory I/O ile Siemens S7-PLCSIM haberleşmesini yapılandırma.
+- Üç boyutlu endüstriyel üretim hattı tasarlama.
+- Sanal sensör ve aktüatörleri yapılandırma.
+- Emitter ve Remover kullanarak ürün akışı oluşturma.
+- Konveyör tabanlı transfer sistemlerini kontrol etme.
+- Factory I/O ve S7-PLCSIM haberleşmesini gerçekleştirme.
 - Sanal saha elemanlarını PLC giriş ve çıkış adresleriyle eşleştirme.
 - PLC, HMI ve Factory I/O sistemlerini eş zamanlı çalıştırma.
-- Fiziksel PLC donanımı kullanılmadan otomasyon algoritmalarını test etme.
-- Endüstriyel üretim süreçlerini sanal ortamda modelleme ve izleme.
+- Fiziksel donanım kullanılmadan otomasyon algoritmalarını test etme.
 
-### 9.5. Sistem Entegrasyonu ve Uygulama Geliştirme
+### 9.5. Sistem Entegrasyonu ve Arıza Tespiti
 
-- PLC kontrol algoritması, HMI arayüzü ve sanal üretim hattını bütünleşik bir sistem hâline getirme.
-- Üretim hattının operatör tarafından belirlenen hedeflere göre kontrol edilmesi.
-- Sensör, kontrolör ve operatör arayüzü arasındaki veri akışını oluşturma.
-- Üretim verilerinin gerçek zamanlı olarak izlenmesi ve değerlendirilmesi.
-- Manuel ve otomatik durdurma fonksiyonlarının aynı kontrol algoritmasında uygulanması.
-- Ürün sayma ve transfer süreçlerine yönelik otomasyon uygulaması geliştirme.
-- Kontrol algoritmasının simülasyon ortamında doğrulanması.
-
-### 9.6. Arıza Tespiti ve Teknik Problem Çözme
-
-- TIA Portal online izleme araçlarını kullanma.
-- PLC giriş, çıkış ve bellek değerlerini gerçek zamanlı olarak analiz etme.
-- Sensör algılama problemlerinin nedenlerini araştırma.
-- Sensör konumu ve algılama mesafesine bağlı problemlerin incelenmesi.
-- PLC ve HMI arasındaki veri alışverişini kontrol etme.
-- Factory I/O giriş ve çıkış sinyallerini analiz etme.
-- Otomasyon sistemlerinde yazılımsal ve sanal saha kaynaklı problemlerin birbirinden ayrılması.
+- PLC, HMI ve sanal üretim hattının bütünleşik bir sistem hâline getirilmesi.
+- Sensör, kontrolör ve operatör arayüzü arasındaki veri akışının oluşturulması.
+- TIA Portal online izleme araçlarının kullanılması.
+- PLC giriş, çıkış ve bellek değerlerinin analiz edilmesi.
+- Sensör algılama problemlerinin tespit edilmesi.
+- Sensör konumlarının ve algılama koşullarının iyileştirilmesi.
+- PLC ve HMI arasındaki veri alışverişinin kontrol edilmesi.
+- Yazılımsal ve sanal saha kaynaklı problemlerin analiz edilmesi.
 - Sistematik arıza tespit ve teknik problem çözme becerilerinin geliştirilmesi.
 
 ---
 
 ## 10. Simülasyon Sonuçları
 
-Gerçekleştirilen simülasyonda hedef ürün sayısı 20 olarak belirlenmiştir. Toplam ürün sayısı hedef değere ulaştığında konveyör otomatik olarak durdurulmuştur.
-
 | Test Parametresi | Sonuç |
 |---|---|
 | Hedef ürün sayısı | 20 |
 | Toplam algılanan ürün sayısı | 20 |
 | Algılanan metal ürün sayısı | 10 |
-| Algılanan metal olmayan ürün sayısı | 10 |
-| Otomatik durdurma | Gerçekleşti |
+| Otomatik durdurma | Başarılı |
 | Konveyör durumu | Duruyor |
 | HMI veri görüntüleme | Başarılı |
 | PLC ve Factory I/O entegrasyonu | Başarılı |
@@ -266,9 +246,9 @@ Gerçekleştirilen simülasyonda hedef ürün sayısı 20 olarak belirlenmiştir
 
 Bu proje kapsamında endüstriyel bir ürün transfer hattının PLC tabanlı kontrol algoritması geliştirilmiş, HMI operatör arayüzü tasarlanmış ve Factory I/O ortamında sistem entegrasyonu gerçekleştirilmiştir.
 
-Endüktif ve kapasitif sensörler aracılığıyla ürün sayımı yapılmış, üretim verileri HMI ekranına aktarılmış ve operatör tarafından belirlenen hedef ürün sayısına ulaşıldığında konveyörün otomatik olarak durdurulması sağlanmıştır.
+Endüktif ve kapasitif sensörler kullanılarak ürün sayımı gerçekleştirilmiş, üretim verileri HMI ekranına aktarılmış ve hedef ürün sayısına ulaşıldığında konveyörün otomatik olarak durdurulması sağlanmıştır.
 
-Proje, endüstriyel otomasyon, PLC programlama, HMI tasarımı, sensör uygulamaları, sistem entegrasyonu ve teknik problem çözme alanlarındaki teorik bilgilerin uygulamalı bir otomasyon sistemine dönüştürülmesini sağlamıştır.
+Proje ile PLC programlama, HMI tasarımı, endüstriyel sensör uygulamaları, sistem entegrasyonu ve teknik problem çözme alanlarında uygulamalı deneyim kazanılmıştır.
 
 Tüm uygulama ve test işlemleri simülasyon ortamında gerçekleştirilmiştir.
 
@@ -291,7 +271,4 @@ Elektrik-Elektronik Mühendisi
 
 ---
 
-### Anahtar Kelimeler
-
-`Siemens` `S7-1200` `TIA Portal` `PLC` `HMI` `WinCC` `Factory I/O` `PLCSIM` `Ladder Diagram` `Industrial Automation` `Conveyor Control` `Product Counting` `Inductive Sensor` `Capacitive Sensor`
-
+**Anahtar Kelimeler:** Siemens, S7-1200, TIA Portal, PLC, HMI, WinCC, Factory I/O, PLCSIM, Ladder Diagram, Industrial Automation, Conveyor Control, Product Counting.
